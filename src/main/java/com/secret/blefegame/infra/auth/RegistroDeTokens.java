@@ -6,8 +6,7 @@ import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-// Liga um token secreto a (sala, jogador). O token é a "senha" do jogador: quem o tem, age como ele.
-// O cliente guarda o token (para reconectar depois de um F5) e o envia no CONNECT do STOMP.
+
 @Component
 public class RegistroDeTokens {
 
