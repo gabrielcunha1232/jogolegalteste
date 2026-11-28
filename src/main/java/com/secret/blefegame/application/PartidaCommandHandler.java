@@ -13,9 +13,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
-// O "service" do seu MVC, só que com uma regra de ouro:
-//   trava a partida -> executa -> tira a foto do estado -> DESTRAVA -> publica.
-// Nunca faça I/O (publicar no STOMP) com o lock preso.
 @Service
 public class PartidaCommandHandler {
 
@@ -23,9 +20,6 @@ public class PartidaCommandHandler {
     private final EventPublisher publisher;
     private final PlayerStateProjector projector;
 
-    // Decisão sua (pergunta 1 do guia): um lock por sala. O esqueleto assume ReentrantLock em um mapa.
-    // Alternativas: synchronized no próprio objeto Partida, ou uma fila de comandos por partida.
-    // Pense: o que cada uma garante quando dois jogadores clicam ao mesmo tempo?
     private final Map<String, ReentrantLock> locksPorSala = new ConcurrentHashMap<>();
 
     public PartidaCommandHandler(PartidaRepository repository, EventPublisher publisher, PlayerStateProjector projector) {
@@ -62,6 +56,22 @@ public class PartidaCommandHandler {
         }
 
         return resultado;
+    }
+
+    public EstadoJogadorDTO consultarEstado(String codigoSala, UUID jogadorId) {
+        Objects.requireNonNull(codigoSala, "codigoSala nao pode ser nulo");
+        Objects.requireNonNull(jogadorId, "jogadorId nao pode ser nulo");
+
+        Partida partida = this.repository.buscar(codigoSala)
+                .orElseThrow(() -> new SalaNaoEncontradaException("sala nao encontrada"));
+
+        ReentrantLock lock = obterLock(codigoSala);
+        lock.lock();
+        try {
+            return this.projector.projetar(partida, jogadorId);
+        } finally {
+            lock.unlock();
+        }
     }
 
     private List<EventoDominio> executar(Partida partida, Comando comando) {
