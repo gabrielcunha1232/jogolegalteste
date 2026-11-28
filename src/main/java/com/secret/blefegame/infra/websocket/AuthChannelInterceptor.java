@@ -40,7 +40,7 @@ public class AuthChannelInterceptor implements ChannelInterceptor {
 
         StompCommand command = acessor.getCommand();
 
-        if (StompCommand.CONNECTED.equals(command)) {
+        if (StompCommand.CONNECT.equals(command)) {
             authenticarConexao(acessor);
         } else if (StompCommand.SUBSCRIBE.equals(command)) {
             validarInscricao(acessor);

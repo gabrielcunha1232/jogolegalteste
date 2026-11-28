@@ -42,7 +42,6 @@ public class PartidaCommandHandler {
             List<EventoDominio> eventos = executar(partida, comando);
             Map<UUID, EstadoJogadorDTO> estados = this.projector.projetarParaTodos(partida);
 
-            this.repository.salvar(partida);
 
             resultado = new ResultadoComando(comando.codigoSala(), eventos, estados);
         } finally {
